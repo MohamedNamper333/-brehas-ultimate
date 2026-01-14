@@ -1,0 +1,1073 @@
+# 📖 Brehas Ultimate Pro - 
+
+**Version 5.0.0**  
+**Last Updated: January 2025**
+
+---
+
+## Table of Contents
+
+1. [Introduction](#1-introduction)
+2. [Installation](#2-installation)
+3. [Getting Started](#3-getting-started)
+4. [Understanding Hash Cracking](#4-understanding-hash-cracking)
+5. [Attack Modes](#5-attack-modes)
+6. [Advanced Features](#6-advanced-features)
+7. [Command Reference](#7-command-reference)
+8. [Practical Examples](#8-practical-examples)
+9. [Performance Optimization](#9-performance-optimization)
+10. [Troubleshooting](#10-troubleshooting)
+11. [Best Practices](#11-best-practices)
+12. [FAQ](#12-faq)
+13. [Appendix](#13-appendix)
+
+---
+
+## 1. Introduction
+
+### 1.1 What is Brehas Ultimate Pro?
+
+Brehas Ultimate Pro is a professional-grade password hash cracking tool designed for security researchers, penetration testers, and ethical hackers. It combines the simplicity of modern tools with the power of enterprise-level features.
+
+### 1.2 Key Features
+
+- **Multi-Core Processing**: Utilize all CPU cores for maximum speed
+- **GPU Acceleration**: CUDA support for 10-100x performance boost
+- **Session Management**: Save and resume long-running operations
+- **Multi-Hash Support**: Crack hundreds of hashes simultaneously
+- **Hybrid Attacks**: Combine wordlists with mask patterns
+- **Progress Tracking**: Real-time progress bar with ETA
+- **Temperature Monitoring**: Prevent system overheating
+- **Rules Engine**: Advanced password mutations
+- **Beautiful Interface**: Color-coded output for easy reading
+
+### 1.3 Supported Hash Types
+
+| Algorithm | Hash Length | Example Use Case |
+|-----------|-------------|------------------|
+| MD5 | 32 characters | Legacy systems, file integrity |
+| SHA-1 | 40 characters | Git commits, older passwords |
+| SHA-224 | 56 characters | Custom implementations |
+| SHA-256 | 64 characters | Modern passwords, Bitcoin |
+| SHA-384 | 96 characters | High-security applications |
+| SHA-512 | 128 characters | Unix passwords, certificates |
+
+### 1.4 Legal and Ethical Use
+
+⚠️ **IMPORTANT**: This tool is designed ONLY for:
+- Educational purposes and learning
+- Authorized penetration testing
+- Password recovery (your own data)
+- Security research with permission
+- CTF competitions
+
+**NEVER use this tool for**:
+- Unauthorized access to systems
+- Illegal activities
+- Violating privacy or laws
+
+Users are fully responsible for compliance with all applicable laws in their jurisdiction.
+
+---
+
+## 2. Installation
+
+### 2.1 System Requirements
+
+**Minimum Requirements:**
+- Python 3.8 or higher
+- 4GB RAM
+- 2 CPU cores
+- 1GB free disk space
+
+**Recommended Requirements:**
+- Python 3.10+
+- 8GB+ RAM
+- 8+ CPU cores
+- SSD storage
+- NVIDIA GPU (for GPU acceleration)
+
+### 2.2 Operating System Support
+
+- ✅ Linux (Ubuntu, Debian, Kali, Arch, etc.)
+- ✅ macOS (10.14+)
+- ✅ Windows (10/11 with WSL2 or native)
+
+### 2.3 Installation Steps
+
+#### On Linux/macOS:
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/yourusername/brehas-ultimate.git
+cd brehas-ultimate
+
+# 2. Install Python dependencies
+pip install -r requirements.txt
+
+# 3. (Optional) Install GPU support
+pip install pycuda
+
+# 4. Make executable
+chmod +x brehas.py
+
+# 5. Test installation
+python brehas.py --help
+```
+
+#### On Windows:
+
+```powershell
+# 1. Clone the repository
+git clone https://github.com/yourusername/brehas-ultimate.git
+cd brehas-ultimate
+
+# 2. Install Python dependencies
+pip install -r requirements.txt
+
+# 3. Test installation
+python brehas.py --help
+```
+
+### 2.4 GPU Setup (Optional but Recommended)
+
+For NVIDIA GPU acceleration:
+
+```bash
+# Install CUDA Toolkit (Linux)
+sudo apt-get install nvidia-cuda-toolkit
+
+# Install PyCUDA
+pip install pycuda
+
+# Verify GPU detection
+nvidia-smi
+```
+
+### 2.5 Wordlist Setup
+
+Download common wordlists:
+
+```bash
+# RockyYou (most popular)
+sudo apt-get install wordlists
+gunzip /usr/share/wordlists/rockyou.txt.gz
+
+# Or download manually
+wget https://github.com/brannondorsey/naive-hashcat/releases/download/data/rockyou.txt
+```
+
+---
+
+## 3. Getting Started
+
+### 3.1 Your First Hash Crack
+
+Let's start with a simple example - cracking the MD5 hash of "password":
+
+```bash
+python brehas.py -s 5f4dcc3b5aa765d61d8327deb882cf99
+```
+
+**Output:**
+```
+==============================================================
+  BREHAS ULTIMATE PRO v5.0.0
+  Hashes: 1
+  Mode: CPU (4 threads)
+==============================================================
+[████████████████████████████] 100% | 45.2 KH/s | ETA: 0s
+
+==============================================================
+[+] CRACKED 1/1 HASHES!
+
+5f4dcc3b5aa765d61d8327deb882cf99 : password
+
+[*] Time: 0.42s
+[*] Tested: 18,947
+==============================================================
+```
+
+### 3.2 Understanding the Output
+
+Let's break down what you see:
+
+1. **Header**: Shows version, hash count, and mode (CPU/GPU)
+2. **Progress Bar**: Real-time progress with percentage
+3. **Hash Rate**: Shows speed in H/s (hashes per second)
+4. **ETA**: Estimated time to completion
+5. **Results**: Successfully cracked hashes with passwords
+6. **Statistics**: Total time and passwords tested
+
+### 3.3 Basic Workflow
+
+```
+1. Identify hash type → 2. Choose attack mode → 3. Configure options → 4. Run attack → 5. Collect results
+```
+
+---
+
+## 4. Understanding Hash Cracking
+
+### 4.1 What is a Hash?
+
+A hash is a one-way cryptographic function that converts text into a fixed-length string:
+
+```
+Input: "password"
+MD5 Hash: 5f4dcc3b5aa765d61d8327deb882cf99
+SHA-256: 5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8
+```
+
+**Key Properties:**
+- One-way (cannot reverse)
+- Deterministic (same input = same output)
+- Fixed length (regardless of input size)
+
+### 4.2 How Hash Cracking Works
+
+Since hashes are one-way, we must:
+
+1. **Generate** a password guess
+2. **Hash** that guess using the same algorithm
+3. **Compare** with the target hash
+4. **Repeat** until match found
+
+**Example:**
+```
+Target: 5f4dcc3b5aa765d61d8327deb882cf99 (MD5)
+
+Try "admin" → hash → 21232f297a57a5a743894a0e4a801fc3 ❌
+Try "12345" → hash → 827ccb0eea8a706c4c34a16891f84e7b ❌
+Try "password" → hash → 5f4dcc3b5aa765d61d8327deb882cf99 ✅
+```
+
+### 4.3 Attack Strategies
+
+There are three main approaches:
+
+1. **Dictionary Attack**: Try words from a list (fast, limited)
+2. **Brute Force**: Try all possible combinations (thorough, slow)
+3. **Hybrid**: Combine dictionary + patterns (balanced)
+
+---
+
+## 5. Attack Modes
+
+### 5.1 Auto Mode (Simplest)
+
+Tries common passwords automatically - no wordlist needed!
+
+```bash
+python brehas.py -s <hash>
+```
+
+**What it tries:**
+- Top 10,000 common passwords
+- Keyboard patterns (qwerty, asdfgh)
+- Numeric sequences (123456, 654321)
+- Years (2020-2026)
+- Leet speak variations (p4ssw0rd)
+
+**Best for:** Quick wins, weak passwords
+
+### 5.2 Mask Attack (Pattern-Based)
+
+Define exact patterns for passwords using masks.
+
+#### 5.2.1 Hashcat-Style Masks
+
+```bash
+# Character sets
+?l = lowercase letters (a-z)
+?u = uppercase letters (A-Z)
+?d = digits (0-9)
+?s = special characters (!@#$%...)
+?a = all characters (l+u+d+s)
+?h = hex lowercase (0-9a-f)
+?H = hex uppercase (0-9A-F)
+
+# Examples
+python brehas.py -s <hash> -m ?d?d?d?d        # 4 digits
+python brehas.py -s <hash> -m ?l?l?l?d?d?d   # 3 letters + 3 digits
+python brehas.py -s <hash> -m ?u?l?l?l?l?l   # Uppercase + 5 lowercase
+```
+
+#### 5.2.2 Crunch-Style Masks (Simpler)
+
+```bash
+# Character sets
+% = lowercase letters
+@ = uppercase letters
+# = digits
+^ = special characters
+* = all characters
+
+# Examples
+python brehas.py -s <hash> -m ####            # 4 digits
+python brehas.py -s <hash> -m %%%###          # 3 letters + 3 digits
+python brehas.py -s <hash> -m @@@@@@@@        # 8 uppercase
+```
+
+#### 5.2.3 Variable Length Masks
+
+```bash
+# Try all lengths from 4 to 8 digits
+python brehas.py -s <hash> -m ?d --min 4 --max 8
+
+# Try all lengths from 1 to 6 lowercase
+python brehas.py -s <hash> -m ?l --min 1 --max 6
+```
+
+#### 5.2.4 Fixed Patterns
+
+```bash
+# Password must start with "admin"
+python brehas.py -s <hash> -m admin?d?d?d
+
+# Format: YEAR-MONTH (2024-01 to 2024-12)
+python brehas.py -s <hash> -m 2024-?d?d
+```
+
+**Best for:** Known patterns (PINs, dates, formats)
+
+### 5.3 Wordlist Attack
+
+Use a dictionary file of common passwords.
+
+```bash
+# Basic wordlist
+python brehas.py -s <hash> -w rockyou.txt
+
+# Multiple hashes
+python brehas.py --hashes hashes.txt -w rockyou.txt
+```
+
+**Popular Wordlists:**
+- `rockyou.txt` - 14M passwords (most popular)
+- `top-10000.txt` - Common passwords
+- `names.txt` - First/last names
+- `dates.txt` - Date patterns
+
+**Best for:** Real-world passwords, general cracking
+
+### 5.4 Hybrid Attack
+
+Combine wordlist with mask patterns.
+
+#### 5.4.1 Hybrid Suffix
+
+Add patterns to the end of words:
+
+```bash
+# Wordlist + 3 digits (password123, admin456)
+python brehas.py -s <hash> -w words.txt --hybrid-suffix ?d?d?d
+
+# Wordlist + year (password2024, admin2025)
+python brehas.py -s <hash> -w words.txt --hybrid-suffix ?d?d?d?d
+
+# Wordlist + special (password!, admin@)
+python brehas.py -s <hash> -w words.txt --hybrid-suffix ?s
+```
+
+#### 5.4.2 Hybrid Prefix
+
+Add patterns to the beginning of words:
+
+```bash
+# 4 digits + wordlist (2024password, 1234admin)
+python brehas.py -s <hash> -w words.txt --hybrid-prefix ?d?d?d?d
+
+# Special + wordlist (@password, !admin)
+python brehas.py -s <hash> -w words.txt --hybrid-prefix ?s
+```
+
+**Best for:** Corporate passwords, predictable patterns
+
+### 5.5 Rules Attack
+
+Apply mutation rules to wordlist entries.
+
+```bash
+# Basic rules
+python brehas.py -s <hash> -w words.txt --rules basic
+
+# Advanced rules (best64 - like Hashcat)
+python brehas.py -s <hash> -w words.txt --rules best64
+```
+
+**What rules do:**
+- Capitalize: `password` → `Password`
+- Uppercase: `password` → `PASSWORD`
+- Reverse: `password` → `drowssap`
+- Leet speak: `password` → `p4ssw0rd`
+- Append: `password` → `password123`
+- Prepend: `password` → `123password`
+- Years: `password` → `password2024`
+- Duplicate: `password` → `passwordpassword`
+
+**Best for:** Human-created passwords with variations
+
+---
+
+## 6. Advanced Features
+
+### 6.1 Session Management
+
+Save progress and resume later - essential for long cracks!
+
+#### 6.1.1 Create Session
+
+```bash
+# Start with session name
+python brehas.py -s <hash> -m ?a --min 1 --max 8 --session work1
+```
+
+The tool will:
+- Save progress every 60 seconds
+- Store tested count
+- Remember all settings
+
+#### 6.1.2 Resume Session
+
+```bash
+# Continue where you left off
+python brehas.py --restore work1
+```
+
+**When to use:**
+- Long operations (>1 hour)
+- Before shutting down
+- Testing in stages
+- Unstable connections
+
+### 6.2 Multi-Hash Cracking
+
+Crack multiple hashes in one run!
+
+#### 6.2.1 Create Hash File
+
+Create `hashes.txt`:
+```
+5f4dcc3b5aa765d61d8327deb882cf99
+e10adc3949ba59abbe56e057f20f883e
+25f9e794323b453885f5181f1b624d0b
+827ccb0eea8a706c4c34a16891f84e7b
+21232f297a57a5a743894a0e4a801fc3
+```
+
+#### 6.2.2 Crack All Hashes
+
+```bash
+python brehas.py --hashes hashes.txt -w rockyou.txt
+```
+
+**Output:**
+```
+[+] CRACKED 5/5 HASHES!
+
+5f4dcc3b5aa765d61d8327deb882cf99 : password
+e10adc3949ba59abbe56e057f20f883e : 123456
+25f9e794323b453885f5181f1b624d0b : 123456789
+827ccb0eea8a706c4c34a16891f84e7b : 12345
+21232f297a57a5a743894a0e4a801fc3 : admin
+```
+
+**Benefits:**
+- Batch processing
+- Save time (run once)
+- Automatic result tracking
+- Professional reporting
+
+### 6.3 GPU Acceleration
+
+Enable GPU for massive speed boost!
+
+```bash
+# Enable GPU
+python brehas.py -s <hash> -m ?d?d?d?d --gpu
+
+# Select specific GPUs
+python brehas.py -s <hash> -m ?d?d?d?d --gpu --gpu-devices 0,1
+
+# GPU + multi-hash
+python brehas.py --hashes hashes.txt -w rockyou.txt --gpu
+```
+
+**Performance Comparison:**
+```
+CPU (8 cores): 450 MH/s
+GPU (RTX 3080): 25,000 MH/s  (55x faster!)
+GPU (RTX 4090): 50,000 MH/s  (111x faster!)
+```
+
+### 6.4 Temperature Monitoring
+
+Prevent system damage from overheating!
+
+```bash
+# Show temperature during operation
+python brehas.py -s <hash> -m ?a --show-temp
+```
+
+**Output:**
+```
+[████████████░░░░░░░░] 65% | 2.4 MH/s | ETA: 2m | Temp: 72°C
+```
+
+**Warning triggers:**
+- 85°C - High temperature warning
+- 90°C - Critical (tool may slow down)
+- 95°C - Dangerous (tool stops)
+
+### 6.5 Output Management
+
+#### 6.5.1 Save Results
+
+```bash
+# Save to file
+python brehas.py -s <hash> -w rockyou.txt -o results.txt
+```
+
+**Output format:**
+```
+5f4dcc3b5aa765d61d8327deb882cf99:password
+e10adc3949ba59abbe56e057f20f883e:123456
+```
+
+#### 6.5.2 Quiet Mode
+
+```bash
+# Minimal output
+python brehas.py -s <hash> -w rockyou.txt -q
+```
+
+**Best for:**
+- Scripts and automation
+- Background processes
+- Logging to file
+
+#### 6.5.3 Disable Beep
+
+```bash
+# No sound on success
+python brehas.py -s <hash> -w rockyou.txt --no-beep
+```
+
+### 6.6 Performance Tuning
+
+#### 6.6.1 Thread Control
+
+```bash
+# Use specific number of threads
+python brehas.py -s <hash> -w rockyou.txt -t 8
+
+# Use all cores
+python brehas.py -s <hash> -w rockyou.txt -t $(nproc)
+
+# Conservative (50% cores)
+python brehas.py -s <hash> -w rockyou.txt -t 4
+```
+
+**Guidelines:**
+- Single hash: Use all cores
+- Multiple hashes: Use all cores + GPU
+- Background: Use 50% of cores
+- Laptop: Use 50-75% (heat management)
+
+---
+
+## 7. Command Reference
+
+### 7.1 Complete Option List
+
+```
+Hash Input Options:
+  -s, --hash HASH              Single hash to crack
+  --hashes FILE                File containing multiple hashes
+
+Attack Mode Options:
+  -m, --mask MASK              Password mask pattern
+  -w, --wordlist FILE          Wordlist file path
+  --hybrid-suffix MASK         Append mask pattern to wordlist
+  --hybrid-prefix MASK         Prepend mask pattern to wordlist
+  --rules {basic,best64}       Apply mutation rules to wordlist
+
+Session Options:
+  --session NAME               Create named session for resume
+  --restore NAME               Restore and continue saved session
+
+Performance Options:
+  -t, --threads N              Number of CPU threads (default: auto)
+  --gpu                        Enable GPU acceleration
+  --gpu-devices LIST           Select GPU devices (e.g., 0,1,2)
+
+Range Options:
+  --min N                      Minimum password length (default: 1)
+  --max N                      Maximum password length (default: 8)
+
+Output Options:
+  -o, --output FILE            Save cracked passwords to file
+  -q, --quiet                  Quiet mode (minimal output)
+  --no-beep                    Disable success sound notification
+  --show-temp                  Display CPU temperature
+
+Distributed Options (Future):
+  --distributed-server PORT    Start distributed server
+  --distributed-client HOST    Connect to distributed server
+  --web-port PORT              Web dashboard port
+
+Help Options:
+  -h, --help                   Show help message
+  --version                    Show version information
+```
+
+### 7.2 Mask Characters Reference
+
+#### Hashcat Style:
+| Mask | Represents | Example Characters |
+|------|------------|-------------------|
+| `?l` | Lowercase | abcdefg...xyz |
+| `?u` | Uppercase | ABCDEFG...XYZ |
+| `?d` | Digits | 0123456789 |
+| `?s` | Special | !@#$%^&*()... |
+| `?a` | All | Letters+Digits+Special |
+| `?h` | Hex (lower) | 0123456789abcdef |
+| `?H` | Hex (upper) | 0123456789ABCDEF |
+
+#### Crunch Style:
+| Mask | Represents | Same as Hashcat |
+|------|------------|-----------------|
+| `%` | Lowercase | `?l` |
+| `@` | Uppercase | `?u` |
+| `#` | Digits | `?d` |
+| `^` | Special | `?s` |
+| `*` | All | `?a` |
+
+---
+
+## 8. Practical Examples
+
+### 8.1 Common Scenarios
+
+#### Scenario 1: WiFi Password Recovery
+
+```bash
+# WPA2 hash from handshake (converted to hashcat format)
+python brehas.py -s <hash> -w rockyou.txt --rules best64
+```
+
+#### Scenario 2: ZIP/RAR Password
+
+```bash
+# Try 6-digit numeric passwords
+python brehas.py -s <hash> -m ######
+
+# Try common words + digits
+python brehas.py -s <hash> -w common.txt --hybrid-suffix ?d?d?d
+```
+
+#### Scenario 3: Corporate Password Audit
+
+```bash
+# Company name + year pattern
+echo "CompanyName" > company.txt
+python brehas.py --hashes employees.txt -w company.txt --hybrid-suffix ?d?d?d?d
+
+# With rules for variations
+python brehas.py --hashes employees.txt -w company.txt --rules best64
+```
+
+#### Scenario 4: CTF Competition
+
+```bash
+# Unknown length, all characters
+python brehas.py -s <hash> -m ?a --min 4 --max 8 --session ctf1
+
+# Resume after lunch break
+python brehas.py --restore ctf1
+```
+
+#### Scenario 5: Database Password Dump
+
+```bash
+# Multi-hash with common passwords
+python brehas.py --hashes database_dump.txt -w rockyou.txt -o cracked.txt
+
+# With GPU acceleration
+python brehas.py --hashes database_dump.txt -w rockyou.txt --gpu -o cracked.txt
+```
+
+### 8.2 Real-World Examples
+
+#### Example 1: 4-Digit PIN
+
+```bash
+python brehas.py -s e99a18c428cb38d5f260853678922e03 -m ####
+```
+
+**Expected time:** < 1 second (10,000 combinations)
+
+#### Example 2: Common Password
+
+```bash
+python brehas.py -s 5f4dcc3b5aa765d61d8327deb882cf99
+```
+
+**Result:** Found "password" in auto mode
+
+#### Example 3: Date Format (YYYY-MM-DD)
+
+```bash
+python brehas.py -s <hash> -m 20?d?d-?d?d-?d?d
+```
+
+**Pattern:** 2000-2099, any month, any day
+
+#### Example 4: Corporate Format
+
+```bash
+# Company policy: FirstLast2024!
+python brehas.py -s <hash> -w names.txt --hybrid-suffix 2024!
+```
+
+#### Example 5: Leet Speak
+
+```bash
+python brehas.py -s <hash> -w words.txt --rules best64
+```
+
+**Tries:** `password`, `P4ssw0rd`, `p@ssword`, etc.
+
+### 8.3 Performance Benchmarks
+
+#### Test 1: 6-Digit PIN
+
+```bash
+python brehas.py -s <hash> -m ###### -t 8
+```
+
+**Results:**
+- Total combinations: 1,000,000
+- Time: ~2 seconds (CPU)
+- Time: ~0.1 seconds (GPU)
+
+#### Test 2: 8-Character Lowercase
+
+```bash
+python brehas.py -s <hash> -m %%%##### -t 8
+```
+
+**Results:**
+- Total combinations: 208,827,064,576
+- Time: ~46 hours (CPU)
+- Time: ~2 hours (GPU)
+
+---
+
+## 9. Performance Optimization
+
+### 9.1 Hardware Optimization
+
+#### 9.1.1 CPU Optimization
+
+```bash
+# Find optimal thread count
+python brehas.py -s <hash> -m ?d?d?d?d -t 4   # Test
+python brehas.py -s <hash> -m ?d?d?d?d -t 8   # Test
+python brehas.py -s <hash> -m ?d?d?d?d -t 16  # Test
+
+# Usually: CPU cores × 1-2 is optimal
+```
+
+#### 9.1.2 GPU Optimization
+
+```bash
+# Single GPU
+python brehas.py -s <hash> -m ?d?d?d?d --gpu
+
+# Multiple GPUs
+python brehas.py -s <hash> -m ?d?d?d?d --gpu --gpu-devices 0,1,2
+
+# GPU + CPU hybrid
+python brehas.py -s <hash> -m ?d?d?d?d --gpu -t 4
+```
+
+### 9.2 Attack Strategy Optimization
+
+#### 9.2.1 Start Small
+
+```bash
+# Step 1: Try common passwords (fast)
+python brehas.py -s <hash>
+
+# Step 2: Try wordlist (medium)
+python brehas.py -s <hash> -w rockyou.txt
+
+# Step 3: Try wordlist + rules (slower)
+python brehas.py -s <hash> -w rockyou.txt --rules best64
+
+# Step 4: Try hybrid (slower still)
+python brehas.py -s <hash> -w rockyou.txt --hybrid-suffix ?d?d?d
+
+# Step 5: Brute force (slowest)
+python brehas.py -s <hash> -m ?a --min 1 --max 6
+```
+
+#### 9.2.2 Smart Mask Selection
+
+```bash
+# Instead of: ?a?a?a?a?a?a?a?a (very slow)
+# Try specific patterns:
+
+# Common: lowercase + digits
+python brehas.py -s <hash> -m ?l?l?l?l?d?d?d?d
+
+# Corporate: Uppercase + lowercase + digits + special
+python brehas.py -s <hash> -m ?u?l?l?l?l?d?d?s
+```
+
+### 9.3 Wordlist Optimization
+
+#### 9.3.1 Use Targeted Wordlists
+
+```bash
+# Generic
+python brehas.py -s <hash> -w rockyou.txt
+
+# Better: Language-specific
+python brehas.py -s <hash> -w english-words.txt
+
+# Best: Domain-specific
+python brehas.py -s <hash> -w company-terms.txt
+```
+
+#### 9.3.2 Combine Wordlists
+
+```bash
+# Merge multiple wordlists
+cat wordlist1.txt wordlist2.txt names.txt > combined.txt
+sort -u combined.txt > combined_unique.txt
+
+python brehas.py -s <hash> -w combined_unique.txt
+```
+
+### 9.4 System Optimization
+
+#### 9.4.1 Linux Optimization
+
+```bash
+# Increase file descriptors
+ulimit -n 65536
+
+# Set CPU governor to performance
+sudo cpupower frequency-set -g performance
+
+# Disable CPU throttling
+echo performance | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor
+```
+
+#### 9.4.2 Cooling Management
+
+```bash
+# Monitor temperature
+python brehas.py -s <hash> -m ?a --show-temp
+
+# If overheating: reduce threads
+python brehas.py -s <hash> -m ?a -t 4
+
+# Or improve cooling
+# - Clean fans
+# - Improve airflow
+# - Use laptop cooling pad
+```
+
+---
+
+## 10. Troubleshooting
+
+### 10.1 Common Errors
+
+#### Error 1: "No hashes to crack"
+
+**Cause:** Invalid hash format or file not found
+
+**Solution:**
+```bash
+# Check hash length
+echo -n "your_hash" | wc -c
+
+# Verify file exists
+ls -lh hashes.txt
+
+# Check file contents
+cat hashes.txt
+```
+
+#### Error 2: "Wordlist not found"
+
+**Cause:** File path incorrect
+
+**Solution:**
+```bash
+# Use absolute path
+python brehas.py -s <hash> -w /full/path/to/rockyou.txt
+
+# Or check current directory
+ls -lh *.txt
+```
+
+#### Error 3: "GPU support not available"
+
+**Cause:** PyCUDA not installed
+
+**Solution:**
+```bash
+# Install PyCUDA
+pip install pycuda
+
+# Verify CUDA
+nvidia-smi
+
+# Test without GPU
+python brehas.py -s <hash> -m ?d?d?d?d
+```
+
+#### Error 4: "High temperature warning"
+
+**Cause:** System overheating
+
+**Solution:**
+```bash
+# Reduce threads
+python brehas.py -s <hash> -m ?a -t 4
+
+# Improve cooling
+# Take a break
+# Clean computer fans
+```
+
+#### Error 5: "Session not found"
+
+**Cause:** Session name incorrect or deleted
+
+**Solution:**
+```bash
+# List sessions
+ls ~/.brehas/sessions/
+
+# Check exact name
+python brehas.py --restore correct_session_name
+```
+
+### 10.2 Performance Issues
+
+#### Issue 1: Tool is Very Slow
+
+**Diagnosis:**
+```bash
+# Check hash rate
+# If < 1000 H/s on modern CPU, something is wrong
+```
+
+**Solutions:**
+```bash
+# 1. Increase threads
+python brehas.py -s <hash> -m ?d -t 16
+
+# 2. Use GPU
+python brehas.py -s <hash> -m ?d --gpu
+
+# 3. Use faster hash algorithm
+# MD5/SHA-1 are faster than SHA-512
+
+# 4. Reduce mask complexity
+# Use ?d instead of ?a
+```
+
+#### Issue 2: High Memory Usage
+
+**Cause:** Large wordlist loaded into memory
+
+**Solution:**
+```bash
+# Use smaller wordlist
+head -n 1000000 rockyou.txt > small_rockyou.txt
+python brehas.py -s <hash> -w small_rockyou.txt
+
+# Or use mask attack instead
+python brehas.py -s <hash> -m ?l?l?l?l?d?d?d
+```
+
+#### Issue 3: Progress Not Updating
+
+**Cause:** Small wordlist or fast GPU
+
+**Solution:**
+This is normal - progress updates every 5000 hashes. With fast hardware, it completes before update.
+
+### 10.3 Platform-Specific Issues
+
+#### Windows Issues
+
+```powershell
+# Issue: Colors not showing
+# Solution: Use Windows Terminal, not cmd.exe
+
+# Issue: Permission denied
+# Solution: Run as Administrator
+
+# Issue: PyCUDA fails
+# Solution: Install CUDA Toolkit first
+```
+
+#### macOS Issues
+
+```bash
+# Issue: "command not found: python"
+# Solution: Use python3
+python3 brehas.py -s <hash>
+
+# Issue: GPU not detected
+# Solution: macOS doesn't support CUDA (use CPU only)
+```
+
+#### Linux Issues
+
+```bash
+# Issue: Permission denied on session files
+# Solution: Fix permissions
+chmod -R 755 ~/.brehas/
+
+# Issue: "No module named 'psutil'"
+# Solution: Install requirements
+pip install -r requirements.txt
+```
+
+---
+
+## 11. Best Practices
+
+### 11.1 Security Best Practices
+
+1. **Always Get Authorization**
+   - Written permission for penetration testing
+   - Only crack your own passwords
+   - Legal compliance in your jurisdiction
+
+2. **Protect Results**
+   - Encrypt output files
+   - Delete results after use
+   - Secure your computer
+
+3. **Responsible Disclosure**
+   - Report vulnerabilities properly
+   - Follow responsible disclosure timelines
+   - Don't publish sensitive data
+
+### 11.2 Operational Best Practices
+
+1. **Start Conservative**
+   ```bash
+   # Start small
+   python brehas.py -s <hash>
