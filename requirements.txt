@@ -1,0 +1,2 @@
+psutil>=5.9.0
+pycuda>=2022.1; sys_platform != 'win32'
